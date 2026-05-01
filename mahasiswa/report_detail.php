@@ -76,7 +76,7 @@ echo getNavbar();
             <div class="bg-white border rounded-4 shadow-sm p-4 mb-4">
                 <h2 class="h5 fw-bold mb-3">Timeline Progres</h2>
                 <?php if (!$updates): ?>
-                    <div class="text-secondary">Belum ada catatan admin.</div>
+                    <?php echo renderEmptyState('Belum ada progres', 'Admin belum menambahkan catatan progres pada laporan ini.'); ?>
                 <?php else: ?>
                     <div class="timeline">
                         <?php foreach ($updates as $update): ?>

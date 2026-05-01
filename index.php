@@ -55,53 +55,55 @@ echo getNavbar();
     <div class="row g-4">
         <?php if (!$reports): ?>
             <div class="col-12">
-                <div class="alert alert-light border">Belum ada laporan yang masuk.</div>
+                <?php echo renderEmptyState('Belum ada laporan', 'Belum ada laporan yang masuk saat ini. Begitu laporan baru dibuat, data akan muncul di sini secara otomatis.'); ?>
             </div>
-        <?php endif; ?>
-
-        <?php foreach ($reports as $report): ?>
-            <?php
-                $netVote = getNetVote($report);
-                $photoPath = '/civic-tech/assets/uploads/' . $report['photo'];
-                $hasPhoto = !empty($report['photo']) && file_exists(__DIR__ . '/assets/uploads/' . $report['photo']);
-                $statusLabel = renderStatusBadge($report['status']);
-                $snippet = mb_strlen($report['description']) > 140 ? mb_substr($report['description'], 0, 140) . '...' : $report['description'];
-                $loggedIn = isMahasiswaLoggedIn();
-                $voteState = $loggedIn ? getVoteState($conn, $report['id'], $_SESSION['student_nim']) : null;
-            ?>
-            <div class="col-md-6 col-xl-4">
-                <div class="card card-report h-100 shadow-sm">
-                    <?php if ($hasPhoto): ?>
-                        <img src="<?php echo e($photoPath); ?>" alt="Foto laporan">
-                    <?php else: ?>
-                        <div class="bg-soft d-flex align-items-center justify-content-center" style="height:220px;"><i class="bi bi-image text-secondary fs-1"></i></div>
-                    <?php endif; ?>
-                    <div class="card-body d-flex flex-column">
-                        <div class="d-flex justify-content-between gap-2 mb-2">
-                            <span class="badge text-bg-light text-maroon"><?php echo e($report['faculty_name']); ?></span>
-                            <?php echo $statusLabel; ?>
+        <?php else: ?>
+            <?php foreach ($reports as $report): ?>
+                <?php
+                    $netVote = getNetVote($report);
+                    $photoPath = '/civic-tech/assets/uploads/' . $report['photo'];
+                    $hasPhoto = !empty($report['photo']) && file_exists(__DIR__ . '/assets/uploads/' . $report['photo']);
+                    $statusLabel = renderStatusBadge($report['status']);
+                    $snippet = mb_strlen($report['description']) > 140 ? mb_substr($report['description'], 0, 140) . '...' : $report['description'];
+                    $loggedIn = isMahasiswaLoggedIn();
+                    $voteState = $loggedIn ? getVoteState($conn, $report['id'], $_SESSION['student_nim']) : null;
+                ?>
+                <div class="col-md-6 col-xl-4">
+                    <div class="card card-report h-100 shadow-sm">
+                        <div class="report-thumb">
+                            <?php if ($hasPhoto): ?>
+                                <img src="<?php echo e($photoPath); ?>" alt="Foto laporan">
+                            <?php else: ?>
+                                <div class="bg-soft d-flex align-items-center justify-content-center" style="height:220px;"><i class="bi bi-image text-secondary fs-1"></i></div>
+                            <?php endif; ?>
                         </div>
-                        <h3 class="h5 fw-bold"><?php echo e($report['title']); ?></h3>
-                        <div class="text-secondary small mb-2"><?php echo e($report['category_name']); ?><?php echo $report['subcategory_name'] ? ' · ' . e($report['subcategory_name']) : ''; ?></div>
-                        <p class="text-secondary flex-grow-1"><?php echo e($snippet); ?></p>
-                        <div class="d-flex justify-content-between align-items-center mt-2 mb-3">
-                            <div class="fw-semibold text-maroon"><i class="bi bi-bar-chart-line me-1"></i><span data-netvote-count="<?php echo (int) $report['id']; ?>"><?php echo (int) $netVote; ?></span> net vote</div>
-                            <div class="small text-secondary"><?php echo e(date('d M Y, H:i', strtotime($report['created_at']))); ?></div>
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between gap-2 mb-2">
+                                <span class="badge text-bg-light text-maroon"><?php echo e($report['faculty_name']); ?></span>
+                                <?php echo $statusLabel; ?>
+                            </div>
+                            <h3 class="h5 fw-bold"><?php echo e($report['title']); ?></h3>
+                            <div class="text-secondary small mb-2"><?php echo e($report['category_name']); ?><?php echo $report['subcategory_name'] ? ' · ' . e($report['subcategory_name']) : ''; ?></div>
+                            <p class="text-secondary flex-grow-1"><?php echo e($snippet); ?></p>
+                            <div class="d-flex justify-content-between align-items-center mt-2 mb-3">
+                                <div class="fw-semibold text-maroon"><i class="bi bi-bar-chart-line me-1"></i><span data-netvote-count="<?php echo (int) $report['id']; ?>"><?php echo (int) $netVote; ?></span> net vote</div>
+                                <div class="small text-secondary"><?php echo e(date('d M Y, H:i', strtotime($report['created_at']))); ?></div>
+                            </div>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <button type="button" class="btn btn-outline-maroon btn-sm vote-button <?php echo $loggedIn ? '' : 'js-login-vote'; ?> <?php echo $voteState === 'up' ? 'active-up' : ''; ?>" data-vote-button="up" data-vote-action="up" data-report-id="<?php echo (int) $report['id']; ?>" data-login-required="<?php echo $loggedIn ? '0' : '1'; ?>" data-login-modal-target="<?php echo e($loginModalId); ?>">
+                                    <i class="bi bi-hand-thumbs-up<?php echo $voteState === 'up' ? '-fill' : ''; ?> me-1"></i>Upvote
+                                </button>
+                                <button type="button" class="btn btn-outline-maroon btn-sm vote-button <?php echo $voteState === 'down' ? 'active-down' : ''; ?>" data-vote-button="down" data-vote-action="down" data-report-id="<?php echo (int) $report['id']; ?>" data-login-required="<?php echo $loggedIn ? '0' : '1'; ?>" data-login-modal-target="<?php echo e($loginModalId); ?>">
+                                    <i class="bi bi-hand-thumbs-down<?php echo $voteState === 'down' ? '-fill' : ''; ?> me-1"></i>Downvote
+                                </button>
+                                <a href="/civic-tech/mahasiswa/report_detail.php?id=<?php echo (int) $report['id']; ?>" class="btn btn-maroon btn-sm ms-auto">Detail</a>
+                            </div>
+                            <div class="mt-3 small text-secondary">Up: <span data-upvote-count="<?php echo (int) $report['id']; ?>"><?php echo (int) $report['upvote']; ?></span> · Down: <span data-downvote-count="<?php echo (int) $report['id']; ?>"><?php echo (int) $report['downvote']; ?></span></div>
                         </div>
-                        <div class="d-flex gap-2 flex-wrap">
-                            <button type="button" class="btn btn-outline-maroon btn-sm vote-button <?php echo $loggedIn ? '' : 'js-login-vote'; ?> <?php echo $voteState === 'up' ? 'active-up' : ''; ?>" data-vote-button="up" data-vote-action="up" data-report-id="<?php echo (int) $report['id']; ?>" data-login-required="<?php echo $loggedIn ? '0' : '1'; ?>" data-login-modal-target="<?php echo e($loginModalId); ?>">
-                                <i class="bi bi-hand-thumbs-up<?php echo $voteState === 'up' ? '-fill' : ''; ?> me-1"></i>Upvote
-                            </button>
-                            <button type="button" class="btn btn-outline-maroon btn-sm vote-button <?php echo $voteState === 'down' ? 'active-down' : ''; ?>" data-vote-button="down" data-vote-action="down" data-report-id="<?php echo (int) $report['id']; ?>" data-login-required="<?php echo $loggedIn ? '0' : '1'; ?>" data-login-modal-target="<?php echo e($loginModalId); ?>">
-                                <i class="bi bi-hand-thumbs-down<?php echo $voteState === 'down' ? '-fill' : ''; ?> me-1"></i>Downvote
-                            </button>
-                            <a href="/civic-tech/mahasiswa/report_detail.php?id=<?php echo (int) $report['id']; ?>" class="btn btn-maroon btn-sm ms-auto">Detail</a>
-                        </div>
-                        <div class="mt-3 small text-secondary">Up: <span data-upvote-count="<?php echo (int) $report['id']; ?>"><?php echo (int) $report['upvote']; ?></span> · Down: <span data-downvote-count="<?php echo (int) $report['id']; ?>"><?php echo (int) $report['downvote']; ?></span></div>
                     </div>
                 </div>
-            </div>
-        <?php endforeach; ?>
+            <?php endforeach; ?>
+        <?php endif; ?>
     </div>
 </div>
 

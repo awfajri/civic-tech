@@ -1,10 +1,28 @@
 document.addEventListener("DOMContentLoaded", () => {
   const voteButtons = document.querySelectorAll("[data-vote-action]");
-  const csrfModals = document.querySelectorAll("[data-login-modal]");
   const subcategorySelect = document.querySelector("#subcategory_id");
   const categorySelect = document.querySelector("#category_id");
   const deleteForms = document.querySelectorAll("[data-confirm-delete]");
   const noteTriggers = document.querySelectorAll("[data-note-trigger]");
+  const logoutConfirmModalEl = document.getElementById("logoutConfirmModal");
+  const logoutConfirmAction = document.querySelector(
+    "[data-confirm-logout-action]",
+  );
+  const logoutConfirmModal = logoutConfirmModalEl
+    ? bootstrap.Modal.getOrCreateInstance(logoutConfirmModalEl)
+    : null;
+
+  document.querySelectorAll("[data-confirm-logout]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (!logoutConfirmModal || !logoutConfirmAction) return;
+      event.preventDefault();
+      logoutConfirmAction.setAttribute(
+        "href",
+        link.getAttribute("href") || "#",
+      );
+      logoutConfirmModal.show();
+    });
+  });
 
   voteButtons.forEach((button) => {
     button.addEventListener("click", async () => {

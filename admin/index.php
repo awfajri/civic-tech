@@ -108,56 +108,57 @@ echo getNavbar();
     </div>
 
     <div class="bg-white border rounded-4 shadow-sm p-3 p-lg-4">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle table-civic">
-                <thead>
-                    <tr>
-                        <th>Judul</th>
-                        <th>Mahasiswa</th>
-                        <th>Fakultas</th>
-                        <th>Kategori</th>
-                        <th>Status</th>
-                        <th>Vote</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if (!$reports): ?>
-                        <tr><td colspan="7" class="text-center text-secondary py-4">Tidak ada laporan sesuai filter.</td></tr>
-                    <?php endif; ?>
-                    <?php foreach ($reports as $report): ?>
+        <?php if (!$reports): ?>
+            <?php echo renderEmptyState('Belum ada laporan', 'Belum ada laporan yang cocok dengan filter yang Anda pilih. Coba ubah filter atau tunggu laporan baru masuk.'); ?>
+        <?php else: ?>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle table-civic">
+                    <thead>
                         <tr>
-                            <td>
-                                <div class="fw-semibold"><?php echo e($report['title']); ?></div>
-                                <div class="small text-secondary"><?php echo e(mb_strlen($report['description']) > 80 ? mb_substr($report['description'], 0, 80) . '...' : $report['description']); ?></div>
-                            </td>
-                            <td><?php echo e($report['student_name']); ?><br><span class="small text-secondary"><?php echo e($report['nim']); ?></span></td>
-                            <td><?php echo e($report['faculty_name']); ?></td>
-                            <td><?php echo e($report['category_name']); ?><?php echo $report['subcategory_name'] ? ' / ' . e($report['subcategory_name']) : ''; ?></td>
-                            <td>
-                                <form action="/civic-tech/admin/update_status.php" method="post" class="d-flex gap-2 align-items-center">
-                                    <input type="hidden" name="report_id" value="<?php echo (int) $report['id']; ?>">
-                                    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
-                                        <?php foreach ($statusList as $key => $label): ?>
-                                            <option value="<?php echo e($key); ?>" <?php echo $report['status'] === $key ? 'selected' : ''; ?>><?php echo e($label); ?></option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </form>
-                            </td>
-                            <td>
-                                <div class="small fw-semibold text-maroon">Up <?php echo (int) $report['upvote']; ?> / Down <?php echo (int) $report['downvote']; ?></div>
-                            </td>
-                            <td>
-                                <div class="d-flex flex-wrap gap-2">
-                                    <button type="button" class="btn btn-outline-maroon btn-sm" data-note-trigger data-report-id="<?php echo (int) $report['id']; ?>" data-report-title="<?php echo e($report['title']); ?>" data-bs-toggle="modal" data-bs-target="#noteModal">Tambah Catatan</button>
-                                    <a href="/civic-tech/mahasiswa/report_detail.php?id=<?php echo (int) $report['id']; ?>&admin_view=1" class="btn btn-outline-secondary btn-sm">Detail</a>
-                                </div>
-                            </td>
+                            <th>Judul</th>
+                            <th>Mahasiswa</th>
+                            <th>Fakultas</th>
+                            <th>Kategori</th>
+                            <th>Status</th>
+                            <th>Vote</th>
+                            <th>Aksi</th>
                         </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($reports as $report): ?>
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold"><?php echo e($report['title']); ?></div>
+                                    <div class="small text-secondary"><?php echo e(mb_strlen($report['description']) > 80 ? mb_substr($report['description'], 0, 80) . '...' : $report['description']); ?></div>
+                                </td>
+                                <td><?php echo e($report['student_name']); ?><br><span class="small text-secondary"><?php echo e($report['nim']); ?></span></td>
+                                <td><?php echo e($report['faculty_name']); ?></td>
+                                <td><?php echo e($report['category_name']); ?><?php echo $report['subcategory_name'] ? ' / ' . e($report['subcategory_name']) : ''; ?></td>
+                                <td>
+                                    <form action="/civic-tech/admin/update_status.php" method="post" class="d-flex gap-2 align-items-center">
+                                        <input type="hidden" name="report_id" value="<?php echo (int) $report['id']; ?>">
+                                        <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                                            <?php foreach ($statusList as $key => $label): ?>
+                                                <option value="<?php echo e($key); ?>" <?php echo $report['status'] === $key ? 'selected' : ''; ?>><?php echo e($label); ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </form>
+                                </td>
+                                <td>
+                                    <div class="small fw-semibold text-maroon">Up <?php echo (int) $report['upvote']; ?> / Down <?php echo (int) $report['downvote']; ?></div>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button type="button" class="btn btn-outline-maroon btn-sm" data-note-trigger data-report-id="<?php echo (int) $report['id']; ?>" data-report-title="<?php echo e($report['title']); ?>" data-bs-toggle="modal" data-bs-target="#noteModal">Tambah Catatan</button>
+                                        <a href="/civic-tech/mahasiswa/report_detail.php?id=<?php echo (int) $report['id']; ?>&admin_view=1" class="btn btn-outline-secondary btn-sm">Detail</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
     </div>
 </div>
 
